@@ -11,6 +11,10 @@ npm test         # motor do git + validação de todas as aulas, exercícios e l
 npm run build    # gera dist/ (estático, base relativa)
 ```
 
+## Publicação
+
+Cada push na `main` roda `.github/workflows/pages.yml`: instala, roda os testes, gera o build e publica o `dist/` no GitHub Pages (`https://ejunior01.github.io/git-visual/`). Se um teste falhar, nada é publicado. Para ativar, uma vez: **Settings → Pages → Source: GitHub Actions**. Também dá para rodar à mão em **Actions → Publicar no GitHub Pages → Run workflow**.
+
 ## Currículo (45 aulas)
 
 | Módulo | Pro Git | Aulas |
