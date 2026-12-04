@@ -1,0 +1,308 @@
+import { headTree } from '../git/engine';
+import type { Repo } from '../git/types';
+import { origin, TWO } from './helpers';
+import type { Lesson } from './types';
+
+const GH = [...TWO, 'gh repo create loja --public --source=. --push'];
+const pr = (r: Repo, n: number) => origin(r)?.pulls.find((p) => p.number === n);
+
+export const githubConta: Lesson = {
+  id: 'github-conta',
+  title: 'Conta, gh e o primeiro repositório',
+  subtitle: 'Do projeto local ao repositório no GitHub em três comandos.',
+  minutes: 7,
+  level: 'Iniciante',
+  view: 'remote',
+  book: ['6.1'],
+  skills: ['introduction-to-github', 'communicate-using-markdown'],
+  learn: ['Configurar a conta com segurança (2FA, SSH ou token)', 'Autenticar a linha de comando com o gh', 'Criar o repositório e publicar com gh repo create', 'Escrever um README em Markdown'],
+  setup: TWO,
+  steps: [
+    {
+      label: 'Conta',
+      title: 'Antes de tudo: a conta',
+      tag: 'conceito',
+      body: 'Três ajustes que valem para qualquer conta do GitHub:\n\n1. **E-mail**: o mesmo do `user.email`, para os commits aparecerem no seu perfil\n2. **2FA**: autenticação em dois fatores (obrigatória para quem contribui com código)\n3. **Acesso pela linha de comando**: chave SSH ou token pessoal (PAT). Senha da conta não funciona mais no `git push`.',
+    },
+    {
+      label: 'gh',
+      title: 'A CLI oficial do GitHub',
+      tag: 'na prática',
+      body: 'O `gh` faz pelo terminal o que você faria no site: criar repositórios, abrir PRs, revisar, fazer merge, abrir issues. O `gh auth login` também configura o Git para usar o mesmo login.',
+      run: ['gh auth login', 'gh auth status'],
+      key: 'Git = controle de versão (local). GitHub = hospedagem + colaboração. `gh` = o GitHub no terminal.',
+    },
+    {
+      label: 'Criar',
+      title: 'Do local para o GitHub',
+      tag: 'na prática',
+      body: '`gh repo create` cria o repositório na sua conta; `--source=.` usa a pasta atual, adiciona o remoto `origin` e `--push` já envia o `main`.\n\nSem o `gh`, o caminho é: criar o repositório no site, `git remote add origin <url>` e `git push -u origin main`.',
+      run: ['gh repo create loja --public --source=. --push', 'git remote -v', 'gh repo view'],
+    },
+    {
+      label: 'README',
+      title: 'A vitrine do projeto',
+      tag: 'conceito',
+      body: 'O `README.md` é a primeira coisa que aparece no repositório. Ele é escrito em **Markdown**: `#` para títulos, `-` para listas, crases para código, `[texto](link)` para links.\n\nO mesmo Markdown vale em issues, pull requests e comentários.',
+    },
+    {
+      label: 'Sua vez',
+      title: 'Melhore o README',
+      tag: 'sua vez',
+      body: 'Acrescente ao `README.md` uma lista em Markdown (uma linha começando com `- `), faça o commit e publique no GitHub.',
+      challenge: {
+        goal: 'README com item de lista no main do GitHub',
+        check: (r) => /^- /m.test(headTree(r)['README.md'] ?? '') && origin(r)?.branches.main === r.branches.main,
+        hint: 'echo "- Catálogo de produtos" >> README.md, git commit -am "...", git push',
+        solution: ['echo "- Catálogo de produtos" >> README.md', 'git commit -am "Descreve funcionalidades no README"', 'git push'],
+      },
+    },
+  ],
+};
+
+export const githubFlow: Lesson = {
+  id: 'github-flow',
+  title: 'GitHub Flow e pull requests',
+  subtitle: 'Branch, pull request, revisão e merge: o fluxo que a maioria dos times usa.',
+  minutes: 11,
+  level: 'Intermediário',
+  view: 'remote',
+  book: ['6.2', '3.4'],
+  skills: ['introduction-to-github', 'review-pull-requests'],
+  learn: ['Seguir o GitHub Flow', 'Abrir um PR com gh pr create', 'Atualizar o PR com novos commits', 'Fazer merge e limpar o branch'],
+  setup: GH,
+  steps: [
+    {
+      label: 'GitHub Flow',
+      title: 'Seis passos, sempre os mesmos',
+      tag: 'conceito',
+      body: '1. O `main` está sempre pronto para ir para produção\n2. Crie um branch com nome descritivo\n3. Faça commits e envie o branch\n4. Abra um **pull request**\n5. Discuta, revise, ajuste\n6. Merge no `main` e apague o branch',
+      key: 'Um PR é uma conversa sobre um branch. Ele acompanha o branch: cada push novo aparece no PR.',
+    },
+    {
+      label: 'Branch',
+      title: 'Trabalho no branch',
+      tag: 'na prática',
+      body: 'Repare na mensagem do servidor depois do push: o GitHub já oferece o link para abrir o pull request.',
+      run: ['git switch -c feature/carrinho', 'echo "itens = []" > carrinho.js', 'git add .', 'git commit -m "Estrutura do carrinho"', 'git push -u origin feature/carrinho'],
+    },
+    {
+      label: 'PR',
+      title: 'Abrindo o pull request',
+      tag: 'na prática',
+      body: 'O título resume a mudança; a descrição explica o contexto, como testar e o que falta.',
+      run: ['gh pr create --title "Carrinho de compras" --body "Adiciona o carrinho. Ainda falta o total."', 'gh pr list'],
+    },
+    {
+      label: 'Revisão',
+      title: 'Alguém revisa',
+      tag: 'na prática',
+      body: 'Revisores comentam, sugerem mudanças e, no fim, **aprovam** ou **pedem alterações**. Você não pode aprovar o próprio PR: a revisão é de outra pessoa.',
+      run: ['colega comenta 1 "Faltou calcular o total"', 'gh pr view 1', 'gh pr review 1 --approve'],
+      allowFail: true,
+    },
+    {
+      label: 'Ajustar',
+      title: 'Respondendo à revisão',
+      tag: 'na prática',
+      body: 'Não precisa abrir outro PR: um novo commit no mesmo branch, um push, e o PR é atualizado. A colega revisa de novo e aprova.',
+      run: ['echo "itens = []; total = 0" > carrinho.js', 'git commit -am "Calcula total do carrinho"', 'git push', 'colega aprova 1', 'gh pr view 1'],
+    },
+    {
+      label: 'Merge',
+      title: 'Merge e limpeza',
+      tag: 'na prática',
+      body: '`gh pr merge` faz o merge **no GitHub**. Com `--delete-branch` ele apaga o branch lá e aqui, volta para o `main` e traz o merge para o seu computador.',
+      run: ['gh pr merge 1 --merge --delete-branch', 'git log --oneline --graph'],
+    },
+    {
+      label: 'Sua vez',
+      title: 'O ciclo completo',
+      tag: 'sua vez',
+      body: 'Faça uma feature `feature/cupom` com um commit, abra o PR, peça a aprovação de um colega (`colega aprova <n>`) e faça o merge.',
+      challenge: {
+        goal: 'PR de feature/cupom aprovado e merged; main local atualizado',
+        check: (r) => !!origin(r)?.pulls.some((p) => p.head === 'feature/cupom' && p.state === 'merged' && p.approvals.length > 0) && origin(r)?.branches.main === r.branches.main,
+        hint: 'switch -c, commit, push -u, gh pr create --fill, colega aprova 2, gh pr merge 2 --merge --delete-branch',
+        solution: ['git switch -c feature/cupom', 'echo "cupom = 10" > cupom.js', 'git add .', 'git commit -m "Cupom de desconto"', 'git push -u origin feature/cupom', 'gh pr create --fill', 'colega aprova 2', 'gh pr merge 2 --merge --delete-branch'],
+      },
+    },
+  ],
+};
+
+export const issuesMerge: Lesson = {
+  id: 'issues-merge',
+  title: 'Issues e os três botões de merge',
+  subtitle: 'Ligue o trabalho às tarefas e escolha como o histórico do main vai ficar.',
+  minutes: 10,
+  level: 'Intermediário',
+  view: 'remote',
+  book: ['6.3'],
+  skills: ['communicate-using-markdown', 'introduction-to-repository-management'],
+  learn: ['Usar issues para organizar o trabalho', 'Fechar issues automaticamente pelo PR', 'Comparar merge commit, squash e rebase', 'Revisar e integrar o PR de outra pessoa'],
+  setup: [...GH, 'colega issue "Frete grátis acima de R$ 200"', 'colega issue "Botão de comprar some no celular"'],
+  steps: [
+    {
+      label: 'Issues',
+      title: 'A lista de tarefas do projeto',
+      tag: 'conceito',
+      body: 'Issues registram bugs, ideias e tarefas. Têm responsáveis, labels, marcos e podem ir para um quadro no GitHub Projects. Issues e PRs compartilham a mesma numeração.',
+      run: ['gh issue list'],
+    },
+    {
+      label: 'Closes',
+      title: 'O PR que fecha a issue',
+      tag: 'na prática',
+      body: 'Escreva `Closes #2` (ou `Fixes`, `Resolves`) na descrição do PR. Quando ele for integrado no branch padrão, a issue fecha sozinha.',
+      run: ['git switch -c fix/botao', 'echo "botão visível" > botao.css', 'git add .', 'git commit -m "Corrige botão no celular"', 'git push -u origin fix/botao', 'gh pr create --title "Corrige botão no celular" --body "Closes #2"', 'gh pr merge 3 --merge --delete-branch', 'gh issue list --state all'],
+    },
+    {
+      label: 'Três botões',
+      title: 'Merge, squash ou rebase?',
+      tag: 'conceito',
+      body: '1. **Create a merge commit**: preserva todos os commits do branch e cria um commit de merge com dois pais\n2. **Squash and merge**: junta tudo em **um** commit no `main`. Bom para PRs com commits do tipo "wip" e "ajuste"\n3. **Rebase and merge**: copia os commits um a um para cima do `main`, sem commit de merge\n\nMuitos times liberam só uma das opções nas configurações do repositório.',
+      key: 'Squash deixa o `main` com um commit por PR; merge commit preserva a história de como o trabalho foi feito.',
+    },
+    {
+      label: 'Squash',
+      title: 'Três commits viram um',
+      tag: 'na prática',
+      body: 'O branch tem três commits pequenos. Com `--squash`, o `main` recebe um único commit com o título do PR.',
+      run: ['git switch -c feature/frete', 'echo "frete" > frete.js', 'git add .', 'git commit -m "wip frete"', 'echo "frete grátis" > frete.js', 'git commit -am "regra de 200"', 'echo "frete grátis >= 200" > frete.js', 'git commit -am "ajuste"', 'git push -u origin feature/frete', 'gh pr create --title "Frete grátis acima de R$ 200" --body "Fixes #1"', 'gh pr merge 4 --squash --delete-branch', 'git log --oneline'],
+    },
+    {
+      label: 'Sua vez',
+      title: 'Revise e integre o PR do colega',
+      tag: 'sua vez',
+      body: 'Um colega abriu um PR com um banner de promoção. Aprove e faça o merge usando **rebase**, depois atualize o seu `main`.',
+      run: ['colega pr feature/banner "Banner de promoção" banner.html=promo'],
+      challenge: {
+        goal: 'PR "Banner de promoção" integrado com rebase; main local = main do GitHub',
+        check: (r) => !!origin(r)?.pulls.some((p) => p.title === 'Banner de promoção' && p.state === 'merged' && p.method === 'rebase') && origin(r)?.branches.main === r.branches.main,
+        hint: 'gh pr list mostra o número. gh pr review <n> --approve, gh pr merge <n> --rebase, git pull.',
+        solution: ['gh pr list', 'gh pr review 5 --approve', 'gh pr merge 5 --rebase', 'git pull'],
+      },
+    },
+  ],
+};
+
+export const protecaoCi: Lesson = {
+  id: 'protecao-ci',
+  title: 'Branch protection e GitHub Actions',
+  subtitle: 'Ninguém empurra direto no main, e nenhum PR entra com teste quebrado.',
+  minutes: 11,
+  level: 'Intermediário',
+  view: 'remote',
+  book: ['6.3', '6.4', '6.5'],
+  skills: ['introduction-to-repository-management', 'hello-github-actions', 'test-with-actions'],
+  learn: ['Proteger o main com regras', 'Entender um workflow do GitHub Actions', 'Ler o resultado dos checks de um PR', 'Corrigir um PR com teste quebrado'],
+  setup: GH,
+  steps: [
+    {
+      label: 'Regras',
+      title: 'Protegendo o main',
+      tag: 'conceito',
+      body: 'Em **Settings → Rules** (ou *Branch protection rules*) você pode exigir que toda mudança no `main` venha por PR, com um número mínimo de aprovações e com os checks da CI passando.\n\nNo simulador, o comando `protege` liga essas regras.',
+    },
+    {
+      label: 'GH006',
+      title: 'Push direto recusado',
+      tag: 'na prática',
+      body: 'Com a regra ativa, o servidor recusa o push direto no `main`, mesmo vindo do dono do repositório.',
+      run: ['protege --ci', 'echo "atalho" > direto.txt', 'git add .', 'git commit -m "Direto no main"', 'git push'],
+      allowFail: true,
+    },
+    {
+      label: 'Actions',
+      title: 'Um workflow de CI',
+      tag: 'conceito',
+      body: 'Workflows são arquivos YAML em `.github/workflows/`. Para um projeto .NET, algo assim:\n\n```\nname: CI\non: [push, pull_request]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: 9.0.x\n      - run: dotnet test\n```\n\nNo simulador, a CI "roda" quando existe um arquivo em `.github/workflows/`, e um teste falha se algum arquivo contiver a palavra FALHA.',
+    },
+    {
+      label: 'CI no PR',
+      title: 'Adicionando a CI por um PR',
+      tag: 'na prática',
+      body: 'Desfazemos o commit direto e fazemos do jeito certo: branch, PR, checks verdes, aprovação e merge.',
+      run: ['git reset --hard origin/main', 'git switch -c ci', 'echo "on: [push, pull_request]" > .github/workflows/ci.yml', 'git add .', 'git commit -m "Adiciona CI"', 'git push -u origin ci', 'gh pr create --fill', 'gh pr checks 1', 'colega aprova 1', 'gh pr merge 1 --squash --delete-branch'],
+    },
+    {
+      label: 'Vermelho',
+      title: 'Um PR com teste quebrado',
+      tag: 'cuidado',
+      body: 'O teste novo falha. Mesmo aprovado, o PR não pode entrar: o check obrigatório está vermelho.',
+      run: ['git switch -c feature/preco', 'echo "esperado 10, veio 12: FALHA" > tests/preco.txt', 'git add .', 'git commit -m "Novo cálculo de preço"', 'git push -u origin feature/preco', 'gh pr create --title "Novo cálculo de preço" --fill', 'gh pr checks 2', 'colega aprova 2', 'gh pr merge 2'],
+      allowFail: true,
+    },
+    {
+      label: 'Sua vez',
+      title: 'Deixe o check verde',
+      tag: 'sua vez',
+      body: 'Corrija o teste (troque o conteúdo de `tests/preco.txt` por algo sem a palavra FALHA), envie o commit e faça o merge do PR #2.',
+      challenge: {
+        goal: 'PR #2 merged',
+        check: (r) => pr(r, 2)?.state === 'merged',
+        hint: 'echo "ok" > tests/preco.txt, commit, git push, gh pr checks 2, gh pr merge 2 --squash --delete-branch',
+        solution: ['echo "esperado 12, veio 12: ok" > tests/preco.txt', 'git commit -am "Corrige teste de preço"', 'git push', 'gh pr checks 2', 'gh pr merge 2 --squash --delete-branch'],
+      },
+    },
+  ],
+};
+
+export const conflitoPr: Lesson = {
+  id: 'conflito-pr',
+  title: 'Conflitos em pull requests',
+  subtitle: '"This branch has conflicts that must be resolved." E agora?',
+  minutes: 9,
+  level: 'Intermediário',
+  view: 'remote',
+  book: ['6.2', '3.2'],
+  skills: ['resolve-merge-conflicts'],
+  learn: ['Entender por que um PR fica em conflito', 'Atualizar o branch com o main', 'Resolver o conflito localmente e enviar', 'Concluir o merge do PR'],
+  setup: [...GH, 'git switch -c feature/titulo', 'echo "<h1>Loja do Zé</h1>" > index.html', 'git commit -am "Novo título"', 'git push -u origin feature/titulo', 'gh pr create --fill', 'colega main "Título com promoção" "index.html=<h1>Loja: 10% OFF</h1>"'],
+  steps: [
+    {
+      label: 'Conflito',
+      title: 'O main andou no mesmo lugar',
+      tag: 'conceito',
+      body: 'Enquanto o seu PR esperava, alguém mudou a mesma linha do `index.html` no `main`. O GitHub não consegue decidir qual versão vale, e o botão de merge fica bloqueado.',
+      run: ['gh pr merge 1'],
+      allowFail: true,
+    },
+    {
+      label: 'Atualizar',
+      title: 'Trazendo o main para o branch',
+      tag: 'na prática',
+      body: 'Resolva no seu branch: busque o `main` atualizado e faça merge dele no branch do PR. O conflito aparece aqui, onde você tem todas as ferramentas.',
+      run: ['git fetch', 'git merge origin/main', 'cat index.html'],
+      allowFail: true,
+    },
+    {
+      label: 'Resolver',
+      title: 'Escolhendo a versão final',
+      tag: 'na prática',
+      body: 'Junte as duas intenções, marque como resolvido e conclua o merge. Depois, um push comum: o PR recebe o commit e deixa de ter conflito.',
+      run: ['echo "<h1>Loja do Zé: 10% OFF</h1>" > index.html', 'git add index.html', 'git commit -m "Resolve conflito com o main"', 'git push', 'gh pr view 1'],
+      key: 'Também dá para resolver pelo editor web do GitHub (botão *Resolve conflicts*), mas só em conflitos simples.',
+    },
+    {
+      label: 'Merge',
+      title: 'Agora sim',
+      tag: 'na prática',
+      body: 'Sem conflito, o merge passa.',
+      run: ['gh pr merge 1 --merge --delete-branch', 'git log --oneline --graph'],
+    },
+    {
+      label: 'Sua vez',
+      title: 'De novo, sozinho',
+      tag: 'sua vez',
+      body: 'O seu PR #2 (rodapé) entrou em conflito com um commit de um colega no `main`. Resolva e faça o merge do PR.',
+      run: ['git switch -c feature/rodape', 'echo "© Loja" > rodape.html', 'git add .', 'git commit -m "Rodapé"', 'git push -u origin feature/rodape', 'gh pr create --fill', 'colega main "Rodapé do colega" "rodape.html=© 2026 Loja"'],
+      challenge: {
+        goal: 'PR #2 merged',
+        check: (r) => pr(r, 2)?.state === 'merged',
+        hint: 'git fetch, git merge origin/main, edite rodape.html, git add, git commit, git push, gh pr merge 2',
+        solution: ['git fetch', 'git merge origin/main', 'echo "© 2026 Loja do Zé" > rodape.html', 'git add rodape.html', 'git commit -m "Resolve conflito do rodapé"', 'git push', 'gh pr merge 2 --merge --delete-branch'],
+      },
+    },
+  ],
+};

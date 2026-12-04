@@ -1,0 +1,143 @@
+/* Identidade "Futuro": console de nave. Dia em cerâmica branca, noite em cabine grafite.
+   Estas regras ficam por cima da estrutura de styles.css (layout e componentes).
+   Animações: painéis ligam em sequência, arestas são traçadas, commits novos recebem
+   uma mira que trava (e gira no HEAD), varredura no palco a cada comando, leituras
+   piscam ao mudar, radar no fundo. Tudo some com prefers-reduced-motion (styles.css). */
+
+:root * { border-radius: 2px !important; }
+:root body {
+  background-color: var(--page);
+  background-image: linear-gradient(var(--grid-strong) 1px, transparent 1px), linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-attachment: fixed;
+}
+:root .app { isolation: isolate; }
+:root .app::before, :root .app::after { content: ''; position: fixed; z-index: -1; right: -220px; top: -220px; width: 640px; height: 640px; pointer-events: none; border-radius: 50% !important; }
+:root .app::before { background: repeating-radial-gradient(circle, transparent 0 63px, var(--grid-strong) 63px 64px); }
+:root .app::after { background: conic-gradient(from 180deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55deg); animation: fx-spin 9s linear infinite; }
+:root h1 { font-weight: 700; letter-spacing: -.01em; }
+:root .step-card h2 { font-weight: 700; letter-spacing: 0; }
+:root .prose { font-size: 16.5px; }
+:root .stat-v, :root .sc-n, :root .sbp-row, :root .mod .muted { font-variant-numeric: tabular-nums; }
+:root :focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+:root ::selection { background: var(--accent); color: #fff; }
+
+/* topo */
+:root .topbar { background: var(--panel); border-bottom: 1px solid var(--line); }
+:root .topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 4px; background: repeating-linear-gradient(-45deg, var(--accent) 0 7px, var(--solid) 7px 14px); background-size: 19.8px 100%; clip-path: polygon(0 0, 220px 0, 216px 100%, 0 100%); animation: fx-tape 1.2s linear 2; }
+:root .logo { font-weight: 700; }
+:root .logo b { background: var(--solid); color: var(--solid-ink); clip-path: var(--cut); padding: 0 8px; }
+:root .lg-bg { fill: var(--solid); }
+:root .lg-line { stroke: var(--solid-ink); }
+:root .lg-dot { fill: var(--solid-ink); }
+:root .lg-dot2 { fill: var(--accent); }
+:root .tabs a { border: 0; position: relative; }
+:root .tabs a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+:root .tabs a:hover::after { transform: scaleX(1); }
+:root .tabs a.on { background: var(--solid); color: var(--solid-ink); box-shadow: inset 0 -3px 0 var(--accent); clip-path: var(--cut); }
+:root .tabs a.on::after { display: none; }
+:root .search-btn, :root .icon-btn, :root .skin-btn { border: 1px solid var(--line); }
+
+/* painéis */
+:root .sidebar { background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); padding: 8px; }
+:root .lesson-head, :root .stage, :root .stepper, :root .step-card, :root .learn-card,
+:root .refs-card, :root .pr-side, :root .cheat-card, :root .res-block, :root .sb-progress {
+  border: 1px solid var(--line);
+  background: var(--corners), var(--panel);
+  box-shadow: 0 1px 0 rgba(12, 24, 32, .05);
+}
+:root .res-foot { background: var(--panel); border: 1px solid var(--line); padding: 10px 14px; }
+:root .modal, :root .skin-menu { border: 1px solid var(--ink); box-shadow: var(--lift); background: var(--corners), var(--panel); }
+:root .btn { border: 1px solid var(--ink); background-image: linear-gradient(var(--accent), var(--accent)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .25s, transform .12s; }
+:root .btn:hover:not(:disabled) { background-size: 100% 2px; }
+:root .btn.primary { clip-path: var(--cut); }
+:root .btn.primary { background-color: var(--solid); color: var(--solid-ink); box-shadow: inset 0 -3px 0 var(--accent); background-image: linear-gradient(110deg, transparent 38%, color-mix(in srgb, var(--accent) 35%, transparent) 50%, transparent 62%); background-size: 260% 100%; background-position: 130% 0; background-repeat: no-repeat; transition: background-position .7s ease, transform .12s; }
+:root .btn.primary:hover:not(:disabled) { background-color: var(--solid); background-position: -30% 0; }
+:root .btn.primary:active:not(:disabled) { box-shadow: inset 0 -3px 0 var(--accent); transform: translateY(1px); }
+:root .les { border: 0; transition: box-shadow .2s, background .2s; }
+:root .les:hover { box-shadow: inset 2px 0 0 var(--accent); }
+:root .les.on, :root .pr-list button.on { background: var(--solid); color: var(--solid-ink); box-shadow: inset 3px 0 0 var(--accent); }
+:root .pr-list button.on span { color: var(--solid-muted); }
+:root .les.done .les-ico { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root .les.on.done .les-ico { border-color: var(--solid-ink); }
+:root .lessons { border-left: 1px solid var(--line); }
+:root .folder, :root .folder::before { border-width: 1px; }
+:root .bar { height: 8px; border: 0; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 8px); }
+:root .bar span { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 8px); }
+:root .dot { border: 0; background: none; font-size: 11px; }
+:root .dot::before { content: ''; position: absolute; inset: 4px; z-index: -1; transform: rotate(45deg); border: 1px solid var(--line); background: var(--panel); transition: background .2s, box-shadow .2s; }
+:root .stepper li.seen .dot::before { border-color: var(--ink); }
+:root .stepper li.ch .dot::before { border-style: dashed; }
+:root .stepper li.on .dot { background: none; border: 0; box-shadow: none; color: #fff; }
+:root .stepper li.on .dot::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+:root .stepper li + li::before { height: 1px; }
+:root .stepper li.seen + li.seen::before { background: var(--ink); }
+:root .tag, :root .chip { border-width: 1px; }
+:root .tag.t-sua-vez { background: var(--accent); border-color: var(--accent); }
+:root .prose strong { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 24%, transparent) 62%); }
+:root .key { background: var(--panel-2); border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--ink); }
+:root .li-n { background: var(--accent); color: #fff; }
+:root .ch-box { border: 1px dashed var(--accent); }
+:root .ch-box.done { border: 1px solid var(--good); animation: fx-confirm 1s ease-out; }
+:root .lesson-pill, :root .ref-ico { color: var(--ink); }
+
+/* palco */
+:root .viz { border: 1px solid var(--line); background-color: var(--viz); background-image: linear-gradient(var(--grid-strong) 1px, transparent 1px), linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px; }
+:root .view-tabs button { border: 1px solid var(--line); }
+:root .view-tabs button.on { background: var(--solid); color: var(--solid-ink); border-color: var(--solid); clip-path: var(--cut); }
+:root .stat { border: 1px solid var(--line); background: var(--panel); }
+:root .stat-v { font-weight: 600; animation: fx-tick .6s ease-out; }
+:root .area { border: 1px solid var(--ink); box-shadow: none; background: var(--corners), var(--panel); }
+:root .area-ico, :root .file, :root .commit-card { border-width: 1px; }
+:root .merge-flag { border-width: 1px; }
+:root .viz-scan { display: block; position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+:root .viz-scan::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 100%; background: linear-gradient(transparent 70%, color-mix(in srgb, var(--accent) 9%, transparent) 97%, color-mix(in srgb, var(--accent) 70%, transparent) 99.6%, transparent 100%); transform: translateY(-101%); animation: fx-scan .9s cubic-bezier(.3, .6, .4, 1) forwards; }
+
+/* grafo */
+:root .edge { stroke-width: 1.5; opacity: .7; }
+:root .edge:not(.ghost) { stroke-dasharray: 1600; animation: fx-draw .8s ease-out both; }
+:root .node .node-body { stroke-width: 1.5; }
+:root .node .node-halo { display: block; fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 6 5; opacity: .5; transform-origin: 0 0; animation: fx-lock .7s cubic-bezier(.2, .8, .2, 1) both; }
+:root .node.is-head .node-halo { opacity: 1; stroke-width: 1.8; stroke-dasharray: 10 6; animation: fx-lock .7s cubic-bezier(.2, .8, .2, 1) both, fx-spin 7s linear .7s infinite; }
+:root .node:hover .node-halo, :root .node:focus .node-halo { opacity: 1; stroke-width: 2; }
+:root .node .inner { stroke-width: 1.2; }
+:root .pill { animation: fx-flick .5s steps(1, end); }
+:root .pill rect { rx: 0; stroke-width: 1.2; }
+:root .pill.current rect { stroke-width: 2; }
+:root .pill.k-head rect, :root .pill.k-head-detached rect { fill: var(--accent); stroke: var(--accent); }
+:root .pill.k-head text, :root .pill.k-head-detached text { fill: #fff; }
+:root .pill text { font-weight: 600; }
+:root .graph-tip { border-width: 1px; box-shadow: var(--lift); }
+
+/* terminal */
+:root .term { border: 1px solid var(--ink); box-shadow: inset 0 3px 0 var(--accent); }
+:root .tp { color: #ff7a45; }
+:root .t-hint { color: #8fd3e8; }
+:root .term-input input { caret-color: #ff7a45; }
+:root .todo-ed { border: 1px solid var(--ink); box-shadow: var(--lift); }
+
+/* painéis ligam em sequência ao abrir uma aula; o cartão do passo liga a cada passo */
+:root .lesson-head, :root .stage, :root .stepper, :root .step-card,
+:root .learn-card, :root .refs-card, :root .cheat-card, :root .res-block, :root .pr-side { animation: fx-power .55s cubic-bezier(.2, .8, .2, 1) both; }
+:root .stage, :root .step-card { animation-delay: .06s; }
+:root .stepper, :root .learn-card { animation-delay: .12s; }
+:root .refs-card { animation-delay: .18s; }
+
+@keyframes fx-power { 0% { clip-path: inset(0 0 100% 0); opacity: .2; } 60% { opacity: 1; } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes fx-scan { 85% { opacity: 1; } to { transform: translateY(0); opacity: 0; } }
+@keyframes fx-draw { from { stroke-dashoffset: 1600; } }
+@keyframes fx-lock { from { transform: scale(2.4) rotate(-120deg); opacity: 0; } }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+@keyframes fx-flick { 0% { opacity: 0; } 15% { opacity: 1; } 30% { opacity: .15; } 45% { opacity: 1; } 60% { opacity: .5; } 75% { opacity: 1; } }
+@keyframes fx-tick { from { color: var(--accent); } }
+@keyframes fx-tape { from { background-position: 0 0; } to { background-position: 19.8px 0; } }
+@keyframes fx-confirm { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+
+@media (max-width: 920px) {
+  :root .sidebar { background: var(--panel); border-width: 0 1px 0 0; }
+}
+
+
+/* botão de som: aceso quando ligado */
+:root .sound-btn.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+:root .sound-btn.on svg path + path { animation: fx-tick .6s ease-out; }
